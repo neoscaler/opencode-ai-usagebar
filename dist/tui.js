@@ -184,11 +184,30 @@ function bar(used) {
   const filled = Math.round(used / 100 * BAR_CELLS);
   return `${"\u2588".repeat(filled)}${"\u2591".repeat(BAR_CELLS - filled)}`;
 }
+var AMBER = "#e5a50a";
+function hexChannels(value) {
+  if (typeof value !== "string")
+    return;
+  const match = /^#([0-9a-f]{6})$/i.exec(value.trim());
+  if (!match)
+    return;
+  const n = Number.parseInt(match[1], 16);
+  return [n >> 16 & 255, n >> 8 & 255, n & 255];
+}
+function warningColor(value) {
+  const rgb = hexChannels(value);
+  if (!rgb)
+    return value;
+  const [r, g, b] = rgb;
+  if (r > b + 40 && g > b + 20)
+    return value;
+  return AMBER;
+}
 function severityColor(severity, used, colors) {
   if (severity === "critical" || used >= 100)
     return colors.error;
   if (severity === "high" || severity === "mid" || used >= 80)
-    return colors.warning;
+    return warningColor(colors.warning);
   return colors.success;
 }
 function resetLabel(iso) {
@@ -338,6 +357,11 @@ function AiUsagebarSidebar(props) {
 }
 function ProviderBlock(props) {
   const accent = () => props.provider.accent ?? props.theme.text.base;
+  const metricColor = (metric) => severityColor(metric.severity, metric.percent, {
+    success: props.theme.text.feedback.success.base,
+    warning: props.theme.text.feedback.warning.base,
+    error: props.theme.text.feedback.error.base
+  });
   return (() => {
     var _el$10 = _$createElement("box"), _el$11 = _$createElement("text"), _el$12 = _$createElement("b");
     _$insertNode(_el$10, _el$11);
@@ -419,13 +443,9 @@ function ProviderBlock(props) {
         })(), null);
         _$effect((_p$) => {
           var _v$3 = props.theme.text.muted, _v$4 = {
-            fg: severityColor(metric.severity, metric.percent, {
-              success: props.theme.text.feedback.success.base,
-              warning: props.theme.text.feedback.warning.base,
-              error: props.theme.text.feedback.error.base
-            })
+            fg: metricColor(metric)
           }, _v$5 = {
-            fg: props.theme.text.base
+            fg: metricColor(metric)
           };
           _v$3 !== _p$.e && (_p$.e = _$setProp(_el$21, "fg", _v$3, _p$.e));
           _v$4 !== _p$.t && (_p$.t = _$setProp(_el$24, "style", _v$4, _p$.t));

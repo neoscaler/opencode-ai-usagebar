@@ -252,6 +252,26 @@ function bar(used: number) {
   return `${"█".repeat(filled)}${"░".repeat(BAR_CELLS - filled)}`
 }
 
+const AMBER = "#e5a50a"
+
+function hexChannels(value: unknown): [number, number, number] | undefined {
+  if (typeof value !== "string") return
+  const match = /^#([0-9a-f]{6})$/i.exec(value.trim())
+  if (!match) return
+  const n = Number.parseInt(match[1], 16)
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+}
+
+// Themes without a real warning hue (matugen maps warning to secondary) make
+// an 80% bar look like muted text. Amber stays unambiguous.
+function warningColor(value: unknown): unknown {
+  const rgb = hexChannels(value)
+  if (!rgb) return value
+  const [r, g, b] = rgb
+  if (r > b + 40 && g > b + 20) return value
+  return AMBER
+}
+
 // `percent` is usage, not remaining: high is bad.
 function severityColor(
   severity: string | undefined,
@@ -259,7 +279,7 @@ function severityColor(
   colors: { success: unknown; warning: unknown; error: unknown },
 ) {
   if (severity === "critical" || used >= 100) return colors.error
-  if (severity === "high" || severity === "mid" || used >= 80) return colors.warning
+  if (severity === "high" || severity === "mid" || used >= 80) return warningColor(colors.warning)
   return colors.success
 }
 
@@ -339,6 +359,12 @@ function AiUsagebarSidebar(props: { options: Options }) {
 
 function ProviderBlock(props: { provider: Provider; theme: Theme; showErrors: boolean }) {
   const accent = () => props.provider.accent ?? props.theme.text.base
+  const metricColor = (metric: Metric) =>
+    severityColor(metric.severity, metric.percent, {
+      success: props.theme.text.feedback.success.base,
+      warning: props.theme.text.feedback.warning.base,
+      error: props.theme.text.feedback.error.base,
+    })
 
   return (
     <box flexDirection="column" gap={0} paddingTop={0}>
@@ -353,12 +379,8 @@ function ProviderBlock(props: { provider: Provider; theme: Theme; showErrors: bo
           <text fg={props.theme.text.muted}>
             {" "}
             {truncate(metric.label, 12).padEnd(12, " ")}{" "}
-            <span style={{ fg: severityColor(metric.severity, metric.percent, {
-              success: props.theme.text.feedback.success.base,
-              warning: props.theme.text.feedback.warning.base,
-              error: props.theme.text.feedback.error.base,
-            }) }}>{bar(metric.percent)}</span>{" "}
-            <span style={{ fg: props.theme.text.base }}>{String(metric.percent).padStart(3, " ")}%</span>
+            <span style={{ fg: metricColor(metric) }}>{bar(metric.percent)}</span>{" "}
+            <span style={{ fg: metricColor(metric) }}>{String(metric.percent).padStart(3, " ")}%</span>
             {metric.value ? <span style={{ fg: props.theme.text.muted }}> {metric.value}</span> : null}
             {resetLabel(metric.reset) ? <span style={{ fg: props.theme.text.muted }}> ↺{resetLabel(metric.reset)}</span> : null}
           </text>
