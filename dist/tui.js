@@ -15,7 +15,7 @@ var BAR_CELLS = 12;
 var GLYPHS = {
   "opencode-go": "\uDB80\uDD74",
   commandcode: "\uDB80\uDD8D",
-  mistral: "\uD83D\uDC31"
+  mistral: "\uDB80\uDD1B"
 };
 var ACCENTS = {
   openrouter: "#6467f2",

@@ -11,7 +11,7 @@ const BAR_CELLS = 12
 const GLYPHS: Record<string, string> = {
   "opencode-go": "\u{f0174}", // nf-md-code-tags
   commandcode: "\u{f018d}", // nf-md-console
-  mistral: "\u{1F431}", // cat
+  mistral: "\u{f011b}", // nf-md-cat
 }
 
 // ai-usagebar reports no accent colour, so the official brand hexes give each
