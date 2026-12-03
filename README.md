@@ -50,7 +50,7 @@ additionally clones the repository and runs `npm install`. A full commit hash st
 straight from the cache. Resolve the commit of a release tag with:
 
 ```bash
-git ls-remote https://github.com/neoscaler/opencode-ai-usagebar 'refs/tags/v2.1.0^{}'
+git ls-remote https://github.com/neoscaler/opencode-ai-usagebar 'refs/tags/v2.1.0'
 ```
 
 ### Nix / home-manager
